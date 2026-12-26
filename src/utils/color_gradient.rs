@@ -100,7 +100,7 @@ impl ColorGradient {
         let index = self
             .gradient_points
             .iter()
-            .position(|&x| (x.pos > clamped_pos))
+            .position(|&x| x.pos > clamped_pos)
             .unwrap_or_else(|| self.gradient_points.len());
 
         if index < 1 {
