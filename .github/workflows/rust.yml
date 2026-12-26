@@ -25,12 +25,6 @@ jobs:
           - beta
           - nightly
 
-        include:
-          - name: beta
-            toolchain: beta
-          - name: nightly
-            toolchain: nightly
-
     steps:
       - &checkout
         name: Checkout sources
@@ -51,12 +45,7 @@ jobs:
       - name: Build default
         run: cargo build
 
-      - name: Build some features
-        if: matrix.features
-        run: cargo build --no-default-features --features "${{ matrix.features }}"
-
       - name: Build all features
-        if: matrix.features == ''
         run: cargo build --all-features
 
   test:
