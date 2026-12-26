@@ -77,6 +77,9 @@ jobs:
       - name: Test default
         run: cargo test
 
+      - name: Test all features
+        run: cargo test --all-features --lib --tests
+
   rustfmt:
     name: Rustfmt
     runs-on: ubuntu-latest
