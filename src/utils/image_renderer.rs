@@ -319,9 +319,9 @@ impl ImageRenderer {
         let background = u8_array_to_f64_array(background_color);
 
         // Blend source color and background color together using source's alpha.
-        let mut red = interpolate::linear(source[0], background[0], source[3]);
-        let mut green = interpolate::linear(source[1], background[1], source[3]);
-        let mut blue = interpolate::linear(source[2], background[2], source[3]);
+        let mut red = interpolate::linear(background[0], source[0], source[3]);
+        let mut green = interpolate::linear(background[1], source[1], source[3]);
+        let mut blue = interpolate::linear(background[2], source[2], source[3]);
 
         if self.light_enabled {
             // Calculate light color
@@ -345,7 +345,7 @@ impl ImageRenderer {
             (red * 255.0) as u8,
             (green * 255.0) as u8,
             (blue * 255.0) as u8,
-            source_color[1].max(background_color[1]),
+            source_color[3].max(background_color[3]),
         ]
     }
 }
@@ -496,6 +496,27 @@ fn u8_array_to_f64_array(input: [u8; 4]) -> [f64; 4] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn blend_background_using_source_alpha() {
+        let map = NoiseMap::new(1, 1);
+        let mut background = NoiseImage::new(1, 1);
+        for (alpha, background_alpha, expected) in [
+            (0, 170, [0, 0, 255, 170]),
+            (85, 255, [85, 0, 170, 255]),
+            (255, 170, [255, 0, 0, 255]),
+        ] {
+            background[(0, 0)] = [0, 0, 255, background_alpha];
+            let gradient = ColorGradient::new()
+                .clear_gradient()
+                .add_gradient_point(0.0, [255, 0, 0, alpha])
+                .add_gradient_point(1.0, [255, 0, 0, alpha]);
+            let image = ImageRenderer::new()
+                .set_gradient(gradient)
+                .render_with_background(&map, &background);
+            assert_eq!(image[(0, 0)], expected);
+        }
+    }
 
     #[test]
     fn array_conversion() {
