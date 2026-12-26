@@ -38,13 +38,11 @@ jobs:
         with:
           persist-credentials: false    
 
-      - name: Install toolchain
-        id: tc
-        uses: actions-rs/toolchain@v1
+      - &toolchain
+        name: Install toolchain
+        uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.rust }}
-          profile: minimal
-          override: true
 
       - &cache
         name: Setup cache
@@ -70,17 +68,13 @@ jobs:
       matrix:
         rust:
           - stable
+          - beta
+          - nightly
 
     steps:
       - *checkout
 
-      - name: Install toolchain
-        id: tc
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: ${{ matrix.rust }}
-          profile: minimal
-          override: true
+      - *toolchain
 
       - *cache
 
@@ -95,19 +89,11 @@ jobs:
       - *checkout
 
       - name: Install toolchain
-        id: tc
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          profile: minimal
-          toolchain: stable
-          override: true
+          components: rustfmt
 
-      - run: rustup component add rustfmt
-
-      - uses: actions-rs/cargo@v1
-        with:
-          command: fmt
-          args: --all -- --check
+      - run: cargo fmt --all -- --check
 
   clippy:
     name: Clippy
@@ -117,22 +103,13 @@ jobs:
       - *checkout
 
       - name: Install toolchain
-        id: tc
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          profile: minimal
-          toolchain: stable
-          override: true
+          components: clippy
 
       - *cache
 
-      - run: rustup component add clippy
-
-      - name: Run Clippy
-        uses: actions-rs/cargo@v1
-        with:
-          command: clippy
-          args: -- -D warnings
+      - run: cargo clippy -- -D warnings
 
   doc:
     name: Build docs
@@ -142,12 +119,7 @@ jobs:
       - *checkout
 
       - name: Install toolchain
-        id: tc
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: nightly
-          profile: minimal
-          override: true
+        uses: dtolnay/rust-toolchain@nightly
 
       - *cache
 
@@ -208,12 +180,7 @@ jobs:
       - *checkout
 
       - name: Install toolchain
-        id: tc
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          profile: minimal
-          override: true
+        uses: dtolnay/rust-toolchain@stable
 
       - *cache
 
