@@ -114,9 +114,8 @@ jobs:
 
       - name: Build docs
         env:
-          RUSTDOCFLAGS: -D broken_intra_doc_links
-        run: |
-          cargo doc --no-deps
+          RUSTDOCFLAGS: -D rustdoc::broken_intra_doc_links
+        run: cargo doc --no-deps
 
   examples:
     name: Examples
@@ -174,5 +173,4 @@ jobs:
       - *cache
 
       - name: Build example "${{ matrix.examples }}"
-        if: matrix.examples
         run: cargo build --features images --example "${{ matrix.examples }}"
