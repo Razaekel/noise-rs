@@ -157,12 +157,15 @@ jobs:
           - negate
           - open_simplex
           - perlin
+          - perlin_surflet
           - power
           - ridgedmulti
           - rotate_point
           - scale_bias
           - scale_point
           - select
+          - simplex
+          - spheres
           - super_simplex
           - terrace
           - texturegranite
